@@ -1,5 +1,3 @@
-// Starts a resumable upload into one Google Drive folder.
-// This function can only CREATE files. There is no delete or edit route anywhere in the site.
 const { OAuth2Client } = require("google-auth-library");
 
 const MAX = 500 * 1024 * 1024;
@@ -26,7 +24,6 @@ module.exports = async (req, res) => {
         "Content-Type": "application/json; charset=UTF-8",
         "X-Upload-Content-Type": type,
         "X-Upload-Content-Length": String(size),
-        // Lets the browser send the file straight to Drive (Vercel functions cap bodies at 4.5 MB)
         Origin: req.headers.origin || `https://${req.headers.host}`,
       },
       body: JSON.stringify({ name: fileName, parents: [process.env.DRIVE_FOLDER_ID] }),
