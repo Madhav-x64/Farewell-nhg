@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farewell Memory Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#16111d;--bg2:#241a2e;--paper:#efe6d2;--ink:#2b2233;--amber:#f0b35a;--rose:#d98aa0;--teal:#6fb5ac;--text:#efe6d2}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{min-height:100vh;color:var(--text);font:19px/1.5 "Patrick Hand",sans-serif;background:radial-gradient(ellipse at 50% -10%,#4a2f4f 0%,var(--bg2) 35%,var(--bg) 75%);overflow-x:hidden}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:50;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-5%,-2%)}80%{transform:translate(4%,4%)}100%{transform:translate(0,0)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:49;box-shadow:inset 0 0 18vmax rgba(0,0,0,.7)}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;font:1.4rem "Patrick Hand",cursive;color:var(--ink);background:var(--amber);padding:6px 20px;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:pulse 1.8s ease-in-out infinite}
+#hint[hidden]{display:none}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.07)}}
+#mute:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:12vh 22px 80px}
+header{text-align:center;margin-bottom:9vh}
+h1{font:400 clamp(4rem,16vw,9.5rem)/1 Yellowtail,cursive;color:var(--paper);text-shadow:0 0 40px rgba(240,179,90,.35);animation:halo 5s 2.6s ease-in-out infinite}
+h1 span.l2{display:block;color:var(--amber);font-size:.55em;margin-top:.1em}
+.ch{display:inline-block;opacity:0;animation:drop 1.3s calc(.3s + var(--i) * .09s) cubic-bezier(.2,.8,.2,1) forwards,bob 4.5s calc(2.4s + var(--i) * .17s) ease-in-out infinite}
+@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(-14deg) scale(1.4);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes bob{50%{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes halo{50%{text-shadow:0 0 80px rgba(240,179,90,.75)}}
+.sub{font-family:"Patrick Hand",cursive;font-size:1.6rem;color:var(--rose);max-width:34ch;margin:22px auto 0;opacity:0;animation:fade 2s 2.6s forwards}
+@keyframes fade{to{opacity:1}}
+.box{max-width:640px;margin:0 auto 12vh;background:rgba(239,230,210,.06);border:2px dashed rgba(239,230,210,.35);border-radius:14px;padding:28px;text-align:center;transition:background .3s,border-color .3s,transform .3s}
+.box.over{background:rgba(240,179,90,.14);border-color:var(--amber);transform:scale(1.02)}
+.box label.nm{display:block;font:1.35rem "Patrick Hand",cursive;color:var(--amber);margin-bottom:6px}
+.box input[type=text]{width:100%;max-width:340px;background:transparent;border:0;border-bottom:2px solid rgba(239,230,210,.4);color:var(--paper);font:1.4rem "Patrick Hand",cursive;text-align:center;padding:4px;margin-bottom:22px}
+.pick{display:inline-block;cursor:pointer;background:var(--teal);color:var(--ink);font:700 1.35rem "Patrick Hand",cursive;padding:12px 28px;border-radius:40px;transition:transform .2s}
+.pick:hover{transform:rotate(-2deg) scale(1.05)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.hint{font-size:.9rem;opacity:.7;margin-top:14px}
+#err{color:#ffb4a8;margin-top:12px;min-height:1.4em;font-size:.95rem}
+.wall{columns:260px;column-gap:26px}
+.empty{text-align:center;font:1.5rem "Patrick Hand",cursive;opacity:.7}
+.pol{break-inside:avoid;margin:0 0 30px;background:var(--paper);color:var(--ink);padding:12px 12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.55);transform:rotate(var(--r));animation:dev 2.4s ease-out both,sway 7s 2.4s ease-in-out infinite alternate;position:relative;transition:scale .4s}
+.pol:hover{scale:1.06;z-index:5;animation-play-state:running,paused}
+@keyframes sway{from{transform:rotate(var(--r)) translateY(0)}to{transform:rotate(calc(var(--r) * -.6)) translateY(-8px)}}
+.pol::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(240,179,90,.55);transform:rotate(var(--t))}
+@keyframes dev{0%{opacity:0;filter:sepia(1) brightness(2.2) blur(8px);transform:translateY(-60px) rotate(calc(var(--r) * 3))}100%{opacity:1;filter:none;transform:rotate(var(--r))}}
+.pol img,.pol video{display:block;width:100%;background:#000}
+.rec{aspect-ratio:1;display:grid;place-items:center;background:#0d0a12}
+.rec i{width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--amber) 0 14%,#111 15% 40%,#1c1824 41% 43%,#111 44% 70%,#1c1824 71% 73%,#111 74%);animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pol audio{width:100%;margin-top:8px;height:34px}
+.pol b{display:block;font:700 1.35rem "Patrick Hand",cursive;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pol small{font:1.1rem "Patrick Hand",cursive;opacity:.7}
+.st{display:block}
+.bar{height:5px;background:rgba(43,34,51,.2);margin-top:8px}
+.bar::after{content:"";display:block;height:100%;width:calc(var(--p,0) * 100%);background:var(--rose);transition:width .2s}
+.pol.done .bar{display:none}
+footer{position:relative;z-index:2;text-align:center;padding:0 22px 80px;font-family:"Patrick Hand",cursive;font-size:1.5rem}
+footer a{color:var(--amber)}
+#mute{position:fixed;right:16px;bottom:16px;z-index:60;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:var(--paper);color:var(--ink);font-size:1.3rem;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.orb{position:fixed;width:34vmax;height:34vmax;border-radius:50%;background:var(--c);filter:blur(60px);opacity:.22;pointer-events:none;z-index:0;animation:orb 18s ease-in-out infinite alternate}
+@keyframes orb{to{transform:translate(12vw,-14vh) scale(1.35)}}
+.box{animation:glow 3.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 44px rgba(240,179,90,.25)}}
+.pick{animation:wob 2.8s ease-in-out infinite}
+@keyframes wob{50%{rotate:-2.5deg;scale:1.04}}
+@media(prefers-reduced-motion:reduce){.grain,.rec i,.orb,.box,.pick,.ch,h1{animation:none}.ch{opacity:1}.sub{animation:none;opacity:1}.pol{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas><div class="grain"></div><div class="vig"></div>
+<i class="orb" style="--c:#d98aa0;left:-10vmax;top:5vh"></i><i class="orb" style="--c:#6fb5ac;right:-12vmax;top:40vh;animation-delay:-6s"></i><i class="orb" style="--c:#f0b35a;left:20vw;bottom:-18vmax;animation-delay:-11s"></i>
+
+<div id="hint">tap anywhere for sound</div>
+<button id="mute" aria-label="Mute or unmute the soundtrack" title="Soundtrack">&#9835;</button>
+
+<main>
+<header>
+<h1 aria-label="Farewell Memory Wall">Farewell<span class="l2">Memory Wall</span></h1>
+<p class="sub">Leave a photo, a video or some music that reminds you of your good times here. It stays here for good.</p>
+</header>
+
+<section class="box" id="box">
+<label class="nm" for="from">Your name</label>
+<input type="text" id="from" maxlength="40" placeholder="Anonymous" autocomplete="name">
+<div><label class="pick"><input type="file" id="files" multiple accept="image/*,audio/*,video/*">Add a memory</label></div>
+<p class="hint">Or drop files anywhere in this box. Photos, music and videos, up to 500 MB each.</p>
+<p id="err" role="alert"></p>
+</section>
+
+<section class="wall" id="wall" aria-live="polite"></section>
+<p class="empty" id="empty">The wall is waiting for its first memory.</p>
+</main>
+
+<footer>Everything added lives in a <a id="drive" href="PASTE_YOUR_DRIVE_FOLDER_LINK_HERE" target="_blank" rel="noopener">shared Google Drive folder</a>. Nothing can be deleted from here. <small style="opacity:.4">v4</small></footer>
+
+<script>
+addEventListener("error", ev => { const e = document.getElementById("err"); if (e) e.textContent = "Page error: " + ev.message; });
+const $ = id => document.getElementById(id);
+(function split(){
+  let i = 0;
+  (function walk(n){
+    [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3){
+        const f = document.createDocumentFragment();
+        [...c.textContent].forEach(ch => {
+          if (ch === " "){ f.append(" "); return; }
+          const s = document.createElement("span");
+          s.className = "ch"; s.setAttribute("aria-hidden", "true");
+          s.style.setProperty("--i", i++); s.textContent = ch; f.append(s);
+        });
+        c.replaceWith(f);
+      } else walk(c);
+    });
+  })(document.querySelector("h1"));
+})();
+
+/* ---------- dust ---------- */
+const cv = $("dust"), cx = cv.getContext("2d");
+let W, H, motes = [];
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+size(); addEventListener("resize", size);
+for (let i = 0; i < 70; i++) motes.push({x: Math.random(), y: Math.random(), r: Math.random() * 2 + .4, s: Math.random() * .0004 + .00008, d: Math.random() * 6});
+(function draw(t){
+  cx.clearRect(0, 0, W, H);
+  for (const m of motes){
+    m.y -= m.s; if (m.y < -.02) { m.y = 1.02; m.x = Math.random(); }
+    const x = (m.x + Math.sin(t / 3000 + m.d) * .01) * W;
+    cx.globalAlpha = .25 + .25 * Math.sin(t / 900 + m.d);
+    cx.fillStyle = "#f0d9a8"; cx.beginPath(); cx.arc(x, m.y * H, m.r, 0, 7); cx.fill();
+  }
+  requestAnimationFrame(draw);
+})(0);
+
+/* ---------- soundtrack (generated in the browser: music box, warm pads, vinyl crackle) ---------- */
+let ac, master, bus, on = false, muted = false;
+const chords = [[130.81,196,246.94,329.63],[110,164.81,261.63,329.63],[87.31,174.61,261.63,329.63],[98,146.83,246.94,293.66]];
+const pent = [523.25,587.33,659.25,783.99,880,1046.5];
+function tone(f, t, dur, type, vol, att){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .1);
+}
+let step = 0;
+function loop(){
+  if (!on) return;
+  const t = ac.currentTime + .05;
+  chords[step++ % 4].forEach(f => tone(f, t, 7, "triangle", .05, 1.8));
+  for (let i = 0; i < 5; i++) if (Math.random() < .75) tone(pent[Math.random() * 6 | 0], t + i * 1.2 + Math.random() * .3, 2.6, "sine", .06, .01);
+  setTimeout(loop, 6000);
+}
+function startMusic(){
+  master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  bus = ac.createGain();
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+  const dl = ac.createDelay(1); dl.delayTime.value = .46;
+  const fb = ac.createGain(); fb.gain.value = .5;
+  const dlp = ac.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 1500;
+  bus.connect(lp); lp.connect(master); lp.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(master);
+  const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() < .0009 ? (Math.random() - .5) * 1.6 : (Math.random() - .5) * .02;
+  const n = ac.createBufferSource(); n.buffer = buf; n.loop = true;
+  const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
+  const ng = ac.createGain(); ng.gain.value = .05;
+  n.connect(hp); hp.connect(ng); ng.connect(master); n.start();
+  master.gain.linearRampToValueAtTime(.85, ac.currentTime + 4);
+  on = true; loop();
+}
+/* Autoplay: try on load. Browsers often block sound until the visitor interacts,
+   so if it is blocked, the first tap, click or key press anywhere starts it. */
+const wakeEvents = ["pointerdown", "keydown", "touchend", "click"];
+function arm(){
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const go = () => {
+    if (on || ac.state !== "running") return;
+    startMusic(); $("hint").hidden = true;
+    wakeEvents.forEach(e => removeEventListener(e, wake));
+  };
+  const wake = () => ac.resume().then(go).catch(() => {});
+  ac.onstatechange = go;
+  wakeEvents.forEach(e => addEventListener(e, wake));
+  wake();
+}
+arm();
+$("mute").onclick = () => {
+  if (!ac) return;
+  muted = !muted;
+  master.gain.linearRampToValueAtTime(muted ? 0 : .85, ac.currentTime + .6);
+  $("mute").style.opacity = muted ? .5 : 1;
+};
+
+/* ---------- uploads ---------- */
+const box = $("box"), err = $("err");
+["dragenter","dragover"].forEach(e => box.addEventListener(e, ev => { ev.preventDefault(); box.classList.add("over"); }));
+["dragleave","drop"].forEach(e => box.addEventListener(e, ev => { ev.preventDefault(); box.classList.remove("over"); }));
+box.addEventListener("drop", ev => handle([...ev.dataTransfer.files]));
+$("files").onchange = e => { const f = [...e.target.files]; e.target.value = ""; handle(f); };
+
+const TYPES = {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",heic:"image/heic",heif:"image/heif",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac"};
+const typeOf = f => f.type || TYPES[(f.name.split(".").pop() || "").toLowerCase()] || "";
+
+function card(file, from, type){
+  const url = URL.createObjectURL(file), el = document.createElement("figure");
+  el.className = "pol";
+  el.style.setProperty("--r", (Math.random() * 8 - 4).toFixed(1) + "deg");
+  el.style.setProperty("--t", (Math.random() * 10 - 5).toFixed(1) + "deg");
+  let media;
+  if (type.startsWith("image/")) { media = document.createElement("img"); media.src = url; media.alt = file.name; }
+  else if (type.startsWith("video/")) { media = document.createElement("video"); media.src = url; media.controls = true; media.playsInline = true; }
+  else { media = document.createElement("div"); media.innerHTML = '<div class="rec"><i></i></div>'; const a = document.createElement("audio"); a.src = url; a.controls = true; media.append(a); }
+  const cap = document.createElement("b"); cap.textContent = file.name.replace(/\.[^.]+$/, "");
+  const by = document.createElement("small"); by.textContent = "from " + (from || "Anonymous");
+  const st = document.createElement("small"); st.className = "st"; st.textContent = "Starting upload...";
+  const bar = document.createElement("div"); bar.className = "bar";
+  el.st = st; el.append(media, cap, by, st, bar);
+  $("wall").prepend(el); $("empty").hidden = true;
+  return el;
+}
+
+function put(url, file, el, type){
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url); x.setRequestHeader("Content-Type", type);
+    x.upload.onprogress = e => { el.style.setProperty("--p", e.loaded / e.total); el.st.textContent = "Uploading " + Math.round(100 * e.loaded / e.total) + "%"; };
+    x.onload = () => x.status < 300 ? ok() : no(new Error("Google Drive refused the file."));
+    x.onerror = () => no(new Error("Network problem. Check your connection and try again."));
+    x.send(file);
+  });
+}
+
+async function handle(list){
+  err.textContent = "";
+  const from = $("from").value.trim();
+  for (const file of list){
+    const type = typeOf(file);
+    if (!/^(image|audio|video)\//.test(type)) { err.textContent = file.name + " is not a photo, video or music file."; continue; }
+    if (file.size > 500 * 1024 * 1024) { err.textContent = file.name + " is over 500 MB."; continue; }
+    const el = card(file, from, type);
+    try {
+      const r = await fetch("/api/upload", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: file.name, type, size: file.size, from})});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || "The upload service was not found. Check that api/upload.js is deployed.");
+      el.st.textContent = "Sending to Google Drive...";
+      await put(j.url, file, el, type);
+      el.st.textContent = "Saved to Drive \u2713"; el.classList.add("done");
+    } catch (e) {
+      el.remove(); err.textContent = "Upload failed: " + e.message; err.scrollIntoView({block: "center"});
+      if (!$("wall").children.length) $("empty").hidden = false;
+    }
+  }
+}
+window.__loaded = 1;
+</script>
+<script>
+if (!window.__loaded) { var d = document.createElement("div"); d.textContent = "The page script did not run. The index.html on this site is damaged. Re-upload the file."; d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;padding:12px;text-align:center;font:16px sans-serif"; document.body.appendChild(d); }
+</script>
+</body>
+</html>
