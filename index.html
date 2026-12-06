@@ -78,7 +78,7 @@ footer a{color:var(--amber)}
 <main>
 <header>
 <h1 aria-label="Farewell Memory Wall">Farewell<span class="l2">Memory Wall</span></h1>
-<p class="sub">Leave a photo, a video or something else that reminds you of your good times here. It stays here for good.</p>
+<p class="sub">Leave a photo, a video or some music that reminds you of your good times here. It stays here for good.</p>
 </header>
 
 <section class="box" id="box">
@@ -96,7 +96,7 @@ footer a{color:var(--amber)}
 <footer>Everything added lives in a <a id="drive" href="#" target="_blank" rel="noopener">shared Google Drive folder</a>. Nothing can be deleted from here.</footer>
 
 <script>
-const DRIVE_LINK = "https://drive.google.com/drive/folders/1qXixPU30giVNtzUgknRM6k8NdIvn1cDl?usp=drive_link";
+const DRIVE_LINK = "PASTE_YOUR_DRIVE_FOLDER_LINK_HERE";
 document.getElementById("drive").href = DRIVE_LINK;
 const $ = id => document.getElementById(id);
 (function split(){
@@ -236,8 +236,8 @@ async function handle(list){
     const el = card(file, from);
     try {
       const r = await fetch("/api/upload", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: file.name, type: file.type, size: file.size, from})});
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Upload could not start.");
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || "The upload service was not found. Check that api/upload.js is deployed.");
       await put(j.url, file, el);
       el.classList.add("done");
     } catch (e) {
